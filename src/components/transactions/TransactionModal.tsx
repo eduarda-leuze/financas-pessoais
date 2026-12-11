@@ -45,7 +45,7 @@ export function TransactionModal({ onClose, defaultType = 'expense', defaultIsBi
   const [categoryId, setCategoryId]   = useState(transaction?.category_id ?? '')
   const [dueDate, setDueDate]         = useState(transaction?.due_date ?? '')
   const [status, setStatus]           = useState<'pending' | 'paid'>(
-    transaction?.status === 'paid' ? 'paid' : 'pending'
+    transaction ? (transaction.status === 'paid' ? 'paid' : 'pending') : 'paid'
   )
   const [saving, setSaving]           = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -79,6 +79,16 @@ export function TransactionModal({ onClose, defaultType = 'expense', defaultIsBi
     if (!isBill) setRecurrence('once')
   }, [isBill])
 
+  // Auto-switch status when date changes (new transactions only)
+  useEffect(() => {
+    if (isEdit) return
+    if (!dueDate) return
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    const d = new Date(dueDate + 'T00:00:00')
+    setStatus(d > today ? 'pending' : 'paid')
+  }, [dueDate, isEdit])
+
   const saveKeywordRule = async (desc: string, catId: string) => {
     if (!catId) return
     const cat = categories.find(c => c.id === catId)
@@ -111,7 +121,14 @@ export function TransactionModal({ onClose, defaultType = 'expense', defaultIsBi
   const handleSave = async () => {
     if (!description.trim() || !amount) return
     setSaving(true)
-    const effectiveStatus = (type === 'expense' && !isBill) ? 'paid' : status
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    const isFutureDate = dueDate ? new Date(dueDate + 'T00:00:00') > today : false
+    const effectiveStatus: 'paid' | 'pending' =
+      isFutureDate ? 'pending' :
+      isBill ? status :
+      mode === 'income' ? status :
+      'paid'
     const descTrimmed = description.trim()
     const amountNum = parseFloat(amount.replace(',', '.'))
     if (categoryId) await saveKeywordRule(descTrimmed, categoryId)
@@ -425,6 +442,26 @@ export function TransactionModal({ onClose, defaultType = 'expense', defaultIsBi
                   }`}
                 >
                   {s === 'paid' ? 'Pago' : 'Pendente'}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {mode === 'income' && (
+            <div className="flex gap-2">
+              {(['paid', 'pending'] as const).map(s => (
+                <button
+                  key={s}
+                  onClick={() => setStatus(s)}
+                  className={`flex-1 py-2.5 rounded-xl text-xs font-semibold border transition-all ${
+                    status === s
+                      ? s === 'paid'
+                        ? 'bg-green-500/15 border-green-500/25 text-green-400'
+                        : 'bg-amber-500/15 border-amber-500/25 text-amber-400'
+                      : 'bg-[#1a1a1a] border-[#252525] text-zinc-600'
+                  }`}
+                >
+                  {s === 'paid' ? 'Recebido' : 'Previsto'}
                 </button>
               ))}
             </div>

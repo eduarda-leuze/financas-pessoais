@@ -17,10 +17,17 @@ export function TransactionItem({ transaction: t }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
 
   const isExpense = t.type === 'expense'
+  const isIncome  = t.type === 'income'
   const isPaid    = t.status === 'paid'
   const isOverdue = t.status === 'overdue'
   const isBill    = t.is_bill === true
   const days      = isBill && t.due_date ? getDaysUntilDue(t.due_date) : null
+
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const isFutureDate = t.due_date ? new Date(t.due_date + 'T00:00:00') > today : false
+  const isPending     = t.status === 'pending'
+  const isScheduled   = isPending && (isIncome || (!isBill && isFutureDate))
 
   const handleStatusClick = (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -117,6 +124,14 @@ export function TransactionItem({ transaction: t }: Props) {
               >
                 {isPaid && <Check size={9} strokeWidth={3} />}
                 {isPaid ? 'Pago' : isOverdue ? 'Vencido' : 'Pendente'}
+              </button>
+            )}
+            {isScheduled && (
+              <button
+                onClick={handleStatusClick}
+                className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold transition-all min-h-[20px] bg-blue-500/10 text-blue-400 hover:bg-green-500/15 hover:text-green-400"
+              >
+                Previsto
               </button>
             )}
           </div>
