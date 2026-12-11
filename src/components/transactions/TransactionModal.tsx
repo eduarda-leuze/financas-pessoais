@@ -226,8 +226,8 @@ export function TransactionModal({ onClose, defaultType = 'expense', defaultIsBi
     <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-center px-0 lg:px-4" onClick={onClose}>
       <div className="absolute inset-0 bg-black/60" />
       <div
-        className="relative w-full max-w-md rounded-t-3xl lg:rounded-3xl border border-[#252525] overflow-hidden max-h-[92dvh] overflow-y-auto"
-        style={{ background: '#141414' }}
+        className="relative w-full max-w-md rounded-t-3xl lg:rounded-3xl border border-[#252525] flex flex-col overflow-hidden"
+        style={{ background: '#141414', maxHeight: '92dvh' }}
         onClick={e => e.stopPropagation()}
       >
         {/* Handle */}
@@ -357,8 +357,8 @@ export function TransactionModal({ onClose, defaultType = 'expense', defaultIsBi
           </div>
         )}
 
-        {/* Fields */}
-        <div className="px-5 space-y-3 pb-6" style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}>
+        {/* Fields — scrollable */}
+        <div className="overflow-y-auto flex-1 min-h-0 px-5 space-y-3 pb-3">
           <div>
             <label className="text-xs text-zinc-500 font-medium mb-1.5 block">Descrição</label>
             <input
@@ -473,10 +473,31 @@ export function TransactionModal({ onClose, defaultType = 'expense', defaultIsBi
             </div>
           )}
 
+          {isEdit && (
+            confirmDelete ? (
+              <div className="flex gap-2 pb-1">
+                <button onClick={() => setConfirmDelete(false)} className="flex-1 py-2.5 rounded-xl bg-[#1a1a1a] border border-[#252525] text-zinc-500 text-xs font-medium">
+                  Cancelar
+                </button>
+                <button onClick={async () => { await deleteTransaction(transaction!.id); onClose() }} className="flex-1 py-2.5 rounded-xl bg-red-500/15 border border-red-500/25 text-red-400 text-xs font-semibold">
+                  Confirmar exclusão
+                </button>
+              </div>
+            ) : (
+              <button onClick={() => setConfirmDelete(true)} className="w-full flex items-center justify-center gap-1.5 py-2 text-xs text-zinc-600 hover:text-red-400 transition-colors">
+                <Trash2 size={12} />
+                Excluir lançamento
+              </button>
+            )
+          )}
+        </div>
+
+        {/* Sticky save button */}
+        <div className="px-5 pt-3 border-t border-[#1e1e1e]" style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
           <button
             onClick={handleSave}
             disabled={saving || !description.trim() || !amount}
-            className={`w-full py-3.5 rounded-xl font-semibold text-sm transition-colors disabled:opacity-40 disabled:cursor-not-allowed mt-1 ${
+            className={`w-full py-3.5 rounded-xl font-semibold text-sm transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
               mode === 'savings'
                 ? 'bg-blue-500 hover:bg-blue-400 text-white'
                 : 'bg-green-500 hover:bg-green-400 text-black'
@@ -498,24 +519,6 @@ export function TransactionModal({ onClose, defaultType = 'expense', defaultIsBi
                       ? `Criar ${installments || '?'} parcelas`
                       : 'Salvar'}
           </button>
-
-          {isEdit && (
-            confirmDelete ? (
-              <div className="flex gap-2">
-                <button onClick={() => setConfirmDelete(false)} className="flex-1 py-2.5 rounded-xl bg-[#1a1a1a] border border-[#252525] text-zinc-500 text-xs font-medium">
-                  Cancelar
-                </button>
-                <button onClick={async () => { await deleteTransaction(transaction!.id); onClose() }} className="flex-1 py-2.5 rounded-xl bg-red-500/15 border border-red-500/25 text-red-400 text-xs font-semibold">
-                  Confirmar exclusão
-                </button>
-              </div>
-            ) : (
-              <button onClick={() => setConfirmDelete(true)} className="w-full flex items-center justify-center gap-1.5 py-2 text-xs text-zinc-600 hover:text-red-400 transition-colors">
-                <Trash2 size={12} />
-                Excluir lançamento
-              </button>
-            )
-          )}
         </div>
       </div>
     </div>
