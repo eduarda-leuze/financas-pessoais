@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { X, ArrowDownCircle, ArrowUpCircle, Trash2, Receipt, ShoppingBag, PiggyBank, RefreshCw } from 'lucide-react'
+import { X, ArrowDownCircle, ArrowUpCircle, Trash2, Receipt, ShoppingBag, PiggyBank, RefreshCw, Plus } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { supabase } from '../../lib/supabase'
 import { v4 as uuidv4 } from '../../lib/uuid'
@@ -21,7 +21,7 @@ interface Props {
 }
 
 export function TransactionModal({ onClose, defaultType = 'expense', defaultIsBill = false, defaultIsSavings = false, forceMonth, forceYear, transaction }: Props) {
-  const { categories, addTransaction, bulkImport, updateTransaction, deleteTransaction, currentMonth, currentYear } = useApp()
+  const { categories, addTransaction, addCategory, bulkImport, updateTransaction, deleteTransaction, currentMonth, currentYear } = useApp()
   const isEdit = !!transaction
 
   const initMode = (): Mode => {
@@ -49,6 +49,13 @@ export function TransactionModal({ onClose, defaultType = 'expense', defaultIsBi
   )
   const [saving, setSaving]           = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  // inline new-category form
+  const [showNewCat, setShowNewCat]   = useState(false)
+  const [newCatName, setNewCatName]   = useState('')
+  const [newCatIcon, setNewCatIcon]   = useState('📦')
+  const [newCatColor, setNewCatColor] = useState('#22c55e')
+  const [savingCat, setSavingCat]     = useState(false)
+  const CAT_COLORS = ['#22c55e','#3b82f6','#8b5cf6','#f59e0b','#ec4899','#ef4444','#06b6d4','#6b7280']
   // convert existing bill to recurring
   const [makeRecurring, setMakeRecurring] = useState<Recurrence>('once')
   const [makeInstallments, setMakeInstallments] = useState('12')
@@ -426,6 +433,70 @@ export function TransactionModal({ onClose, defaultType = 'expense', defaultIsBi
               />
             </div>
           </div>
+
+          {/* Quick new-category inline form */}
+          {!isSavingsMode && (
+            showNewCat ? (
+              <div className="rounded-2xl border border-[#252525] bg-[#1a1a1a] p-3 space-y-2.5">
+                <p className="text-xs font-medium text-zinc-400">Nova categoria</p>
+                <div className="flex gap-2">
+                  <input
+                    value={newCatIcon}
+                    onChange={e => setNewCatIcon(e.target.value)}
+                    className="w-11 bg-[#111] border border-[#252525] rounded-xl text-center py-2.5 text-lg focus:outline-none"
+                    maxLength={2}
+                  />
+                  <input
+                    value={newCatName}
+                    onChange={e => setNewCatName(e.target.value)}
+                    placeholder="Nome da categoria"
+                    className="flex-1 bg-[#111] border border-[#252525] rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-700 focus:outline-none focus:border-zinc-500"
+                  />
+                </div>
+                <div className="flex gap-1.5 flex-wrap">
+                  {CAT_COLORS.map(c => (
+                    <button key={c} onClick={() => setNewCatColor(c)}
+                      className={`w-6 h-6 rounded-full border-2 transition-all ${newCatColor === c ? 'border-white scale-110' : 'border-transparent'}`}
+                      style={{ backgroundColor: c }}
+                    />
+                  ))}
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => { setShowNewCat(false); setNewCatName('') }}
+                    className="flex-1 py-2 rounded-xl bg-[#111] border border-[#252525] text-xs text-zinc-500"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    disabled={savingCat || !newCatName.trim()}
+                    onClick={async () => {
+                      if (!newCatName.trim()) return
+                      setSavingCat(true)
+                      const catType = isSavingsMode ? 'savings' : mode === 'income' ? 'income' : 'expense'
+                      const created = await addCategory({ name: newCatName.trim(), icon: newCatIcon, color: newCatColor, type: catType, keywords: [] })
+                      if (created) setCategoryId(created.id)
+                      setNewCatName('')
+                      setNewCatIcon('📦')
+                      setShowNewCat(false)
+                      setSavingCat(false)
+                    }}
+                    className="flex-1 py-2 rounded-xl bg-green-500 text-black text-xs font-semibold disabled:opacity-50"
+                  >
+                    {savingCat ? 'Salvando...' : 'Criar'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                onClick={() => setShowNewCat(true)}
+                className="flex items-center gap-1.5 text-xs text-zinc-600 hover:text-zinc-400 transition-colors py-0.5"
+              >
+                <Plus size={12} />
+                Nova categoria
+              </button>
+            )
+          )}
 
           {mode === 'expense' && isBill && (
             <div className="flex gap-2">

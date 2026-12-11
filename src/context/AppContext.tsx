@@ -14,6 +14,7 @@ interface AppContextType {
   setCurrentYear: (y: number) => void
   loadTransactions: () => Promise<void>
   loadCategories: () => Promise<void>
+  addCategory: (cat: Omit<Category, 'id' | 'user_id' | 'created_at'>) => Promise<Category | null>
   addTransaction: (t: Omit<Transaction, 'id' | 'user_id' | 'created_at'>) => Promise<void>
   bulkImport: (rows: Omit<Transaction, 'id' | 'user_id' | 'created_at'>[]) => Promise<{ count: number; error?: string }>
   updateTransaction: (id: string, t: Partial<Transaction>) => Promise<void>
@@ -102,6 +103,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [user, currentMonth, currentYear, loadTransactions])
 
+  const addCategory = async (cat: Omit<Category, 'id' | 'user_id' | 'created_at'>): Promise<Category | null> => {
+    if (!user) return null
+    const { data } = await supabase.from('categories').insert({ ...cat, user_id: user.id }).select().single()
+    await loadCategories()
+    return data
+  }
+
   const addTransaction = async (t: Omit<Transaction, 'id' | 'user_id' | 'created_at'>) => {
     if (!user) return
     await supabase.from('transactions').insert({ ...t, user_id: user.id })
@@ -145,7 +153,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     <AppContext.Provider value={{
       categories, transactions, currentMonth, currentYear,
       setCurrentMonth, setCurrentYear,
-      loadTransactions, loadCategories,
+      loadTransactions, loadCategories, addCategory,
       addTransaction, bulkImport, updateTransaction, deleteTransaction, markAsPaid,
       loading,
     }}>
