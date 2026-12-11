@@ -29,37 +29,37 @@ export function SummaryCards({ balance, income, expense, savings = 0, onSavingsC
         <p className={`text-4xl font-bold tracking-tight ${isPositive ? 'text-green-400' : 'text-red-400'}`}>
           {formatCurrency(balance)}
         </p>
-        <div className="mt-4 pt-4 border-t border-[#252525] flex gap-4">
-          <div className="flex-1 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-green-500/10 flex items-center justify-center shrink-0">
-              <TrendingUp size={14} className="text-green-400" />
+        <div className="mt-4 pt-4 border-t border-[#252525] flex gap-2">
+          <div className="flex-1 flex items-center gap-2 min-w-0">
+            <div className="w-7 h-7 rounded-xl bg-green-500/10 flex items-center justify-center shrink-0">
+              <TrendingUp size={13} className="text-green-400" />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-[10px] text-zinc-600 uppercase tracking-wide font-medium">Receitas</p>
-              <p className="text-sm font-semibold text-green-400">{formatCurrency(income)}</p>
+              <p className="text-sm font-semibold text-green-400 truncate">{formatCurrency(income)}</p>
             </div>
           </div>
-          <div className="w-px bg-[#252525]" />
-          <div className="flex-1 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-red-500/10 flex items-center justify-center shrink-0">
-              <TrendingDown size={14} className="text-red-400" />
+          <div className="w-px bg-[#252525] shrink-0" />
+          <div className="flex-1 flex items-center gap-2 min-w-0">
+            <div className="w-7 h-7 rounded-xl bg-red-500/10 flex items-center justify-center shrink-0">
+              <TrendingDown size={13} className="text-red-400" />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-[10px] text-zinc-600 uppercase tracking-wide font-medium">Gastos</p>
-              <p className="text-sm font-semibold text-red-400">{formatCurrency(expense)}</p>
+              <p className="text-sm font-semibold text-red-400 truncate">{formatCurrency(expense)}</p>
             </div>
           </div>
-          <div className="w-px bg-[#252525]" />
+          <div className="w-px bg-[#252525] shrink-0" />
           <button
             onClick={onSavingsClick}
-            className="flex-1 flex items-center gap-2.5 rounded-xl transition-colors hover:bg-blue-500/5 active:scale-95 -mx-1 px-1 py-0.5"
+            className="flex-1 flex items-center gap-2 rounded-xl transition-colors active:scale-95 min-w-0"
           >
-            <div className="w-8 h-8 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0">
-              <PiggyBank size={14} className="text-blue-400" />
+            <div className="w-7 h-7 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0">
+              <PiggyBank size={13} className="text-blue-400" />
             </div>
-            <div className="text-left">
+            <div className="text-left min-w-0">
               <p className="text-[10px] text-zinc-600 uppercase tracking-wide font-medium">Poupança</p>
-              <p className={`text-sm font-semibold ${savings > 0 ? 'text-blue-400' : 'text-zinc-600'}`}>
+              <p className={`text-sm font-semibold truncate ${savings > 0 ? 'text-blue-400' : 'text-zinc-600'}`}>
                 {savings > 0 ? formatCurrency(savings) : '+ adicionar'}
               </p>
             </div>

@@ -366,7 +366,7 @@ export function TransactionModal({ onClose, defaultType = 'expense', defaultIsBi
               value={description}
               onChange={e => setDescription(e.target.value)}
               placeholder={mode === 'savings' ? 'Ex: Reserva de emergência' : mode === 'income' ? 'Ex: Salário' : 'Ex: Conta de luz'}
-              className="w-full bg-[#1a1a1a] border border-[#252525] rounded-xl px-4 py-3 text-white text-sm placeholder-zinc-700 focus:outline-none focus:border-zinc-500 transition-colors"
+              className="w-full bg-[#1a1a1a] border border-[#252525] rounded-xl px-4 py-3 text-white text-[16px] lg:text-sm placeholder-zinc-700 focus:outline-none focus:border-zinc-500 transition-colors"
             />
           </div>
 
@@ -378,7 +378,7 @@ export function TransactionModal({ onClose, defaultType = 'expense', defaultIsBi
               value={amount}
               onChange={e => setAmount(e.target.value)}
               placeholder="0,00"
-              className="w-full bg-[#1a1a1a] border border-[#252525] rounded-xl px-4 py-3 text-white text-sm placeholder-zinc-700 focus:outline-none focus:border-zinc-500 transition-colors"
+              className="w-full bg-[#1a1a1a] border border-[#252525] rounded-xl px-4 py-3 text-white text-[16px] lg:text-sm placeholder-zinc-700 focus:outline-none focus:border-zinc-500 transition-colors"
             />
           </div>
 
@@ -388,7 +388,7 @@ export function TransactionModal({ onClose, defaultType = 'expense', defaultIsBi
               <select
                 value={categoryId}
                 onChange={e => setCategoryId(e.target.value)}
-                className="w-full bg-[#1a1a1a] border border-[#252525] rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-zinc-500 transition-colors appearance-none"
+                className="w-full bg-[#1a1a1a] border border-[#252525] rounded-xl px-4 py-3 text-[16px] lg:text-sm text-white focus:outline-none focus:border-zinc-500 transition-colors appearance-none"
               >
                 {!isSavingsMode && <option value="">Nenhuma</option>}
                 {filteredCats.map(c => (
@@ -405,7 +405,7 @@ export function TransactionModal({ onClose, defaultType = 'expense', defaultIsBi
                 type="date"
                 value={dueDate}
                 onChange={e => setDueDate(e.target.value)}
-                className="w-full bg-[#1a1a1a] border border-[#252525] rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-zinc-500 transition-colors"
+                className="w-full bg-[#1a1a1a] border border-[#252525] rounded-xl px-4 py-3 text-[16px] lg:text-sm text-white focus:outline-none focus:border-zinc-500 transition-colors"
               />
             </div>
           </div>
