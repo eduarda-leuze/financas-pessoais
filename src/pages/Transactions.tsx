@@ -50,8 +50,8 @@ export function Transactions() {
     return acc
   }, [])
 
-  const totalExpense = filtered.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0)
-  const totalIncome  = filtered.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0)
+  const totalExpense = filtered.filter(t => t.type === 'expense' && t.status === 'paid').reduce((s, t) => s + t.amount, 0)
+  const totalIncome  = filtered.filter(t => t.type === 'income' && t.status === 'paid').reduce((s, t) => s + t.amount, 0)
 
   const statusFilters = [
     { v: 'all' as const,     label: 'Todos'     },

@@ -67,9 +67,9 @@ export function Dashboard() {
       })
   }, [user, categories])
 
-  const income  = txs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0)
-  const savings = txs.filter(t => t.category?.type === 'savings').reduce((s, t) => s + t.amount, 0)
-  const expense = txs.filter(t => t.type === 'expense' && t.category?.type !== 'savings').reduce((s, t) => s + t.amount, 0)
+  const income  = txs.filter(t => t.type === 'income' && t.status === 'paid').reduce((s, t) => s + t.amount, 0)
+  const savings = txs.filter(t => t.category?.type === 'savings' && t.status === 'paid').reduce((s, t) => s + t.amount, 0)
+  const expense = txs.filter(t => t.type === 'expense' && t.category?.type !== 'savings' && t.status === 'paid').reduce((s, t) => s + t.amount, 0)
   const balance = income - expense - savings
 
   const recent = txs.slice(0, 6)
