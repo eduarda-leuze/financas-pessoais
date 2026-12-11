@@ -226,8 +226,8 @@ export function TransactionModal({ onClose, defaultType = 'expense', defaultIsBi
     <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-center px-0 lg:px-4" onClick={onClose}>
       <div className="absolute inset-0 bg-black/60" />
       <div
-        className="relative w-full max-w-md rounded-t-3xl lg:rounded-3xl border border-[#252525] flex flex-col overflow-hidden"
-        style={{ background: '#141414', maxHeight: '92dvh' }}
+        className="relative w-full h-dvh lg:h-auto lg:max-h-[92dvh] lg:max-w-md rounded-t-3xl lg:rounded-3xl border border-[#252525] flex flex-col overflow-hidden"
+        style={{ background: '#141414' }}
         onClick={e => e.stopPropagation()}
       >
         {/* Handle */}
