@@ -60,6 +60,7 @@ export function Dashboard() {
       .from('transactions')
       .select('amount')
       .eq('user_id', user.id)
+      .eq('status', 'paid')
       .in('category_id', savingsCatIds)
       .then(({ data }) => {
         const total = (data || []).reduce((s, t) => s + Number(t.amount), 0)

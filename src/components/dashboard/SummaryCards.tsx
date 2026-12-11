@@ -1,4 +1,4 @@
-import { TrendingUp, TrendingDown, PiggyBank } from 'lucide-react'
+import { TrendingUp, TrendingDown, PiggyBank, Plus } from 'lucide-react'
 import { formatCurrency } from '../../lib/utils'
 
 interface Props {
@@ -49,23 +49,28 @@ export function SummaryCards({ balance, income, expense, savings = 0, onSavingsC
               <p className="text-sm font-semibold text-red-400 truncate">{formatCurrency(expense)}</p>
             </div>
           </div>
-          <div className="w-px bg-[#252525] shrink-0" />
-          <button
-            onClick={onSavingsClick}
-            className="flex-1 flex items-center gap-2 rounded-xl transition-colors active:scale-95 min-w-0"
-          >
-            <div className="w-7 h-7 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0">
-              <PiggyBank size={13} className="text-blue-400" />
-            </div>
-            <div className="text-left min-w-0">
-              <p className="text-[10px] text-zinc-600 uppercase tracking-wide font-medium">Poupança</p>
-              <p className={`text-sm font-semibold truncate ${savings > 0 ? 'text-blue-400' : 'text-zinc-600'}`}>
-                {savings > 0 ? formatCurrency(savings) : '+ adicionar'}
-              </p>
-            </div>
-          </button>
         </div>
       </div>
+
+      {/* Savings box */}
+      <button
+        onClick={onSavingsClick}
+        className="w-full rounded-2xl p-4 border border-blue-500/20 bg-[#161616] flex items-center gap-4 active:scale-[0.98] transition-transform"
+        style={{ boxShadow: '0 0 30px rgba(59,130,246,0.04)' }}
+      >
+        <div className="w-11 h-11 rounded-2xl bg-blue-500/10 flex items-center justify-center shrink-0">
+          <PiggyBank size={20} className="text-blue-400" />
+        </div>
+        <div className="flex-1 text-left min-w-0">
+          <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-medium">Poupança acumulada</p>
+          <p className={`text-xl font-bold tracking-tight mt-0.5 ${savings > 0 ? 'text-blue-300' : 'text-zinc-600'}`}>
+            {savings > 0 ? formatCurrency(savings) : 'R$ 0,00'}
+          </p>
+        </div>
+        <div className="w-7 h-7 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0">
+          <Plus size={14} className="text-blue-400" />
+        </div>
+      </button>
     </div>
   )
 }
