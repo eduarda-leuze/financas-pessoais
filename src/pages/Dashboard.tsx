@@ -58,12 +58,21 @@ export function Dashboard() {
     if (savingsCatIds.length === 0) return
     supabase
       .from('transactions')
-      .select('amount')
+      .select('amount, status, due_date')
       .eq('user_id', user.id)
-      .eq('status', 'paid')
       .in('category_id', savingsCatIds)
       .then(({ data }) => {
-        const total = (data || []).reduce((s, t) => s + Number(t.amount), 0)
+        const now = new Date(); now.setHours(0, 0, 0, 0)
+        const total = (data || [])
+          .filter(t => {
+            if (t.status === 'paid') return true
+            // pending mas não futura → conta (entradas antigas sem status correto)
+            if (t.status === 'pending' && t.due_date) {
+              return new Date(t.due_date + 'T00:00:00') <= now
+            }
+            return t.status === 'pending' // sem data: conta também
+          })
+          .reduce((s, t) => s + Number(t.amount), 0)
         setTotalSavings(total)
       })
   }, [user, categories])
