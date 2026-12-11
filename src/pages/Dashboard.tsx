@@ -24,14 +24,15 @@ const MONTH_NAMES = [
 ]
 
 export function Dashboard() {
-  useApp()
+  const { categories } = useApp()
   const { user } = useAuth()
   const { prevIncome, prevExpense, upcoming, loadingExtras } = useDashboardExtras(THIS_MONTH, THIS_YEAR)
 
-  const [txs, setTxs]             = useState<Transaction[]>([])
-  const [loading, setLoading]     = useState(true)
-  const [showModal, setShowModal] = useState(false)
-  const [modalType, setModalType] = useState<TransactionType>('expense')
+  const [txs, setTxs]               = useState<Transaction[]>([])
+  const [totalSavings, setTotalSavings] = useState(0)
+  const [loading, setLoading]       = useState(true)
+  const [showModal, setShowModal]   = useState(false)
+  const [modalType, setModalType]   = useState<TransactionType>('expense')
   const [modalIsSavings, setModalIsSavings] = useState(false)
 
   useEffect(() => {
@@ -49,6 +50,22 @@ export function Dashboard() {
         setLoading(false)
       })
   }, [user])
+
+  // Total savings across ALL months (poupança é acumulativa)
+  useEffect(() => {
+    if (!user || categories.length === 0) return
+    const savingsCatIds = categories.filter(c => c.type === 'savings').map(c => c.id)
+    if (savingsCatIds.length === 0) return
+    supabase
+      .from('transactions')
+      .select('amount')
+      .eq('user_id', user.id)
+      .in('category_id', savingsCatIds)
+      .then(({ data }) => {
+        const total = (data || []).reduce((s, t) => s + Number(t.amount), 0)
+        setTotalSavings(total)
+      })
+  }, [user, categories])
 
   const income  = txs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0)
   const savings = txs.filter(t => t.category?.type === 'savings').reduce((s, t) => s + t.amount, 0)
@@ -77,7 +94,7 @@ export function Dashboard() {
         <>
           {/* ── MOBILE layout ── */}
           <div className="lg:hidden space-y-4 pb-24">
-            <SummaryCards balance={balance} income={income} expense={expense} savings={savings} onSavingsClick={() => openModal('expense', true)} />
+            <SummaryCards balance={balance} income={income} expense={expense} savings={totalSavings} onSavingsClick={() => openModal('expense', true)} />
             <QuickActions
               onExpense={() => openModal('expense')}
               onIncome={() => openModal('income')}

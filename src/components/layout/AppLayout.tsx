@@ -8,7 +8,7 @@ export function AppLayout() {
       <Sidebar />
 
       {/* Main content — offset by sidebar width on desktop */}
-      <div className="lg:ml-56 min-h-dvh overflow-x-hidden">
+      <div className="lg:ml-56 min-h-dvh overflow-x-hidden" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <div className="w-full lg:max-w-none lg:mx-0 lg:pb-0" style={{ paddingBottom: 'calc(4.5rem + env(safe-area-inset-bottom))' }}>
           <Outlet />
         </div>
