@@ -5,7 +5,7 @@ import { PageHeader } from '../components/layout/PageHeader'
 import { TransactionItem } from '../components/transactions/TransactionItem'
 import { TransactionModal } from '../components/transactions/TransactionModal'
 import { formatCurrency } from '../lib/utils'
-import type { TransactionStatus, TransactionType } from '../types'
+import type { Transaction, TransactionStatus, TransactionType } from '../types'
 
 function fmtDayLabel(dateStr: string | undefined | null): string {
   if (!dateStr) return 'Sem data'
@@ -50,8 +50,11 @@ export function Transactions() {
     return acc
   }, [])
 
+  const todayMid = new Date(); todayMid.setHours(0, 0, 0, 0)
+  const isFuturePending = (t: Transaction) =>
+    t.status === 'pending' && !!t.due_date && new Date(t.due_date + 'T00:00:00') > todayMid
   const totalExpense = filtered.filter(t => t.type === 'expense' && t.status === 'paid').reduce((s, t) => s + t.amount, 0)
-  const totalIncome  = filtered.filter(t => t.type === 'income' && t.status === 'paid').reduce((s, t) => s + t.amount, 0)
+  const totalIncome  = filtered.filter(t => t.type === 'income' && !isFuturePending(t)).reduce((s, t) => s + t.amount, 0)
 
   const statusFilters = [
     { v: 'all' as const,     label: 'Todos'     },
